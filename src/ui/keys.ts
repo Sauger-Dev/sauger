@@ -1,5 +1,6 @@
 // Remote keys as Samsung TVs deliver them: plain keydown events with these key codes
-// (Remote Control guide). Escape stands in for Back on a desktop keyboard.
+// (Remote Control guide). Escape stands in for Back on a desktop keyboard. 461 is Back on LG webOS TVs, where
+// appinfo.json sets disableBackHistoryAPI.
 import { readsRightToLeft } from "../i18n/direction.ts";
 
 export type RemoteKey = "up" | "down" | "left" | "right" | "enter" | "back" | "play_pause" | "play" | "pause" | "stop" | "rewind" | "fast_forward" | "ime_done" | "ime_cancel";
@@ -12,6 +13,7 @@ const BY_CODE: Readonly<Record<number, RemoteKey>> = {
     39: "right",
     40: "down",
     10009: "back",
+    461: "back",
     10252: "play_pause",
     415: "play",
     19: "pause",

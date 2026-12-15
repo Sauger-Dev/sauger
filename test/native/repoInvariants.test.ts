@@ -418,13 +418,13 @@ test("no explicit `any` types appear in src/ or test/", () => {
     assert.deepEqual(hits, [], "explicit `any` is forbidden by strict TypeScript policy");
 });
 
-test("only src/platform.ts accesses localStorage or sessionStorage", () => {
-    const hits = findViolations(srcFiles, /\b(?:localStorage|sessionStorage)\b/, true, new Set(["src/platform.ts"]));
+test("only src/platform.ts and src/platform.webos.ts access localStorage or sessionStorage", () => {
+    const hits = findViolations(srcFiles, /\b(?:localStorage|sessionStorage)\b/, true, new Set(["src/platform.ts", "src/platform.webos.ts"]));
     assert.deepEqual(hits, [], "credentials and state must go through Platform / SecretStore, not direct Web Storage");
 });
 
 test("only Platform and the Cloudflare diagnostics relay call global fetch directly", () => {
-    const platformOnly = new Set(["src/platform.ts"]);
+    const platformOnly = new Set(["src/platform.ts", "src/platform.webos.ts"]);
     const globalHits: string[] = [];
     for (const file of srcFiles) {
         const rel = relative(ROOT, file).replaceAll("\\", "/");

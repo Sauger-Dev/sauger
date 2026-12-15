@@ -1,0 +1,13 @@
+{
+    "id": "dev.sauger.tv",
+    "version": "0.0.1",
+    "vendor": "Sauger",
+    "type": "web",
+    "main": "index.html",
+    "title": "Sauger",
+    "icon": "icon.png",
+    "largeIcon": "largeIcon.png",
+    "resolution": "1920x1080",
+    "disableBackHistoryAPI": true,
+    "requiredACG": []
+}
