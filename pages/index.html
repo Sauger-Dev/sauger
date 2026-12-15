@@ -13,7 +13,12 @@ img{width:100%;max-width:480px;height:auto}
 h1{font-size:32px;line-height:1.2}
 .row{display:flex;flex-wrap:wrap;gap:16px;margin:32px 0}
 a{color:#F1F4F8}
-.btn{display:inline-block;padding:12px 24px;border-radius:12px;background:#1D2836;border-bottom:4px solid #FA7604;text-decoration:none}
+.btn{display:inline-block;padding:12px 20px 12px 24px;border-radius:2px;background:#1D2836;text-decoration:none;font-weight:500;line-height:1.3;transition:background .15s}
+.btn:hover{background:#26364A}
+.btn:focus-visible{outline:2px solid #F1F4F8;outline-offset:3px}
+.btn.blue{box-shadow:inset 4px 0 0 #0034FB}
+.btn.red{box-shadow:inset 4px 0 0 #F50B4F}
+.btn.orange{box-shadow:inset 4px 0 0 #FA7604}
 small{color:#A9B3C1}
 </style>
 </head>
@@ -23,9 +28,9 @@ small{color:#A9B3C1}
 <h1>Your Silo library on your Samsung TV</h1>
 <p>Sauger is a free, open-source client for <a href="https://siloserver.org">Silo</a>, the self-hosted media server. It is for Samsung TVs on Tizen 5.0 or later; support below 8.0 is still being tested.</p>
 <div class="row">
-<a class="btn" href="https://github.com/sauger-dev/sauger/releases">Downloads</a>
-<a class="btn" href="https://github.com/sauger-dev/sauger">Source code</a>
-<a class="btn" href="https://github.com/sauger-dev/sauger/issues">Report a problem</a>
+<a class="btn blue" href="https://github.com/sauger-dev/sauger/releases">Downloads</a>
+<a class="btn red" href="https://github.com/sauger-dev/sauger">Source code</a>
+<a class="btn orange" href="https://github.com/sauger-dev/sauger/issues">Report a problem</a>
 </div>
 <p><small>Sauger is based on <a href="https://github.com/Artic0din/Auger-Tizen">Auger</a> and licensed AGPL-3.0-or-later. It is not affiliated with Silo Media L.L.C.</small></p>
 </main>
