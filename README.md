@@ -28,7 +28,7 @@ The installed OS version, not the TV's model year, decides compatibility.
 
 ## Install
 
-Download `Sauger.wgt` from [GitHub Releases](https://github.com/LiamKenyon/Sauger-Tizen/releases) once the first release is published, or build it from source.
+Download `Sauger.wgt` from [GitHub Releases](https://github.com/sauger-dev/sauger/releases) once the first release is published, or build it from source.
 Sauger is not yet listed in the Apps2Samsung catalog.
 
 Sauger installs as a new app, separate from Auger, so you sign in again.

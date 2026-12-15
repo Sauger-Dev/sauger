@@ -28,7 +28,7 @@ import type { BufferingEvidenceTrace } from "./player/bufferingEvidence.ts";
 
 export const DIAGNOSTICS_REPORT_URL = "https://sauger.dev/report/";
 export const DIAGNOSTICS_RELAY_URL = "https://diagnostics.sauger.dev/report";
-export const GITHUB_BUG_REPORT_URL = "https://github.com/LiamKenyon/Sauger-Tizen/issues/new";
+export const GITHUB_BUG_REPORT_URL = "https://github.com/sauger-dev/sauger/issues/new";
 
 const MAX_EVENTS = 12;
 const MAX_EVENT_TEXT = 96;

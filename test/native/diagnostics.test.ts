@@ -322,7 +322,7 @@ test("Cloudflare Worker diagnostics relay validates, redacts, atomically rate-li
             if (paginatePageTwo && !url.includes("page=2")) {
                 return new Response(JSON.stringify([{ number: 700, body: "unrelated", comments: 0 }]), {
                     status: 200,
-                    headers: { Link: `<https://api.github.com/repos/LiamKenyon/Sauger-Tizen/issues?state=open&labels=diagnostics&per_page=100&page=2>; rel="next"` },
+                    headers: { Link: `<https://api.github.com/repos/sauger-dev/sauger/issues?state=open&labels=diagnostics&per_page=100&page=2>; rel="next"` },
                 });
             }
             return new Response(JSON.stringify(openIssues), { status: 200 });
@@ -351,7 +351,7 @@ test("Cloudflare Worker diagnostics relay validates, redacts, atomically rate-li
         }
         return new Response("not found", { status: 404 });
     };
-    const env = { GITHUB_TOKEN: "test-secret-not-real", GITHUB_REPO: "LiamKenyon/Sauger-Tizen", DIAGNOSTICS_RATE_LIMITER: atomicLimiter };
+    const env = { GITHUB_TOKEN: "test-secret-not-real", GITHUB_REPO: "sauger-dev/sauger", DIAGNOSTICS_RATE_LIMITER: atomicLimiter };
 
     const bad = await handleRequest(new Request("https://diagnostics.sauger.dev/report", { method: "POST", body: "{}" }), env, { fetch: fakeFetch });
     assert.equal(bad.status, 400);
@@ -423,7 +423,7 @@ test("Cloudflare Worker diagnostics relay validates, redacts, atomically rate-li
     assert.equal(first.status, 201);
     assert.deepEqual(await first.json(), { ok: true, status: "created", issueNumber: 888, reportId: "AUG-888" });
     assert.equal(posted.length, 1);
-    assert.equal(posted[0]?.url, "https://api.github.com/repos/LiamKenyon/Sauger-Tizen/issues");
+    assert.equal(posted[0]?.url, "https://api.github.com/repos/sauger-dev/sauger/issues");
     assert.equal(posted[0]?.body.type, "Bug");
     assert.deepEqual(posted[0]?.body.labels, ["diagnostics", "needs-triage"]);
     const issueBody = String(posted[0]?.body.body ?? "");
@@ -467,7 +467,7 @@ test("Cloudflare Worker diagnostics relay validates, redacts, atomically rate-li
     assert.equal(diff.status, 200);
     assert.deepEqual(await diff.json(), { ok: true, status: "updated", issueNumber: 888, reportId: "AUG-888" });
     assert.equal(posted.length, 2);
-    assert.equal(posted[1]?.url, "https://api.github.com/repos/LiamKenyon/Sauger-Tizen/issues/888/comments");
+    assert.equal(posted[1]?.url, "https://api.github.com/repos/sauger-dev/sauger/issues/888/comments");
     const commentBody = String(posted[1]?.body.body ?? "");
     assert.ok(commentBody.includes("**Firmware:** `1650` → `1661`"));
     assert.ok(commentBody.includes("rebuffer #3"));
@@ -768,7 +768,7 @@ test("playback failure diagnostics capture AVPlay error codes, route fallbacks, 
         }
         return new Response(JSON.stringify({ id: 1 }), { status: 201 });
     };
-    const env = { GITHUB_TOKEN: "test-secret-not-real", GITHUB_REPO: "LiamKenyon/Sauger-Tizen" };
+    const env = { GITHUB_TOKEN: "test-secret-not-real", GITHUB_REPO: "sauger-dev/sauger" };
 
     const first = await handleRequest(
         new Request("https://diagnostics.sauger.dev/report", {
@@ -936,7 +936,7 @@ test("diagnostics relay retries issue creation without type when GitHub rejects 
         }),
         {
             GITHUB_TOKEN: "ghp_test_token",
-            GITHUB_REPO: "LiamKenyon/Sauger-Tizen",
+            GITHUB_REPO: "sauger-dev/sauger",
             DIAGNOSTICS_RATE_LIMITER: { limit: async () => ({ success: true }) },
         },
         { fetch: fakeFetch },

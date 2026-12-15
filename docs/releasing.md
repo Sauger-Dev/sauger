@@ -50,7 +50,7 @@ Each release carries two files:
 - `Sauger.wgt`, the signed package, with `<widget version="X.Y.Z">` in its `config.xml`.
 - `Sauger.wgt.sha256`, its checksum.
 
-Every release is marked Latest, so `https://github.com/LiamKenyon/Sauger-Tizen/releases/latest/download/Sauger.wgt` always serves the newest build.
+Every release is marked Latest, so `https://github.com/sauger-dev/sauger/releases/latest/download/Sauger.wgt` always serves the newest build.
 
 ## Release notes and the changelog
 
@@ -111,7 +111,7 @@ Public GitHub Releases use the Tizen SDK public distributor certificate so no pe
 To sideload directly onto a Samsung TV in Developer Mode, build and sign locally with your own Samsung certificate profile:
 
 1. Create a Samsung author and distributor certificate profile in Tizen Studio Certificate Manager for your TV's DUID.
-2. Clone the release tag into a temporary directory (`git clone --depth 1 --branch vX.Y.Z https://github.com/LiamKenyon/Sauger-Tizen.git sauger-release && cd sauger-release`), install dependencies (`npm ci`), and stamp its version into `app/config.xml`: `scripts/ci/set-wgt-version.sh X.Y.Z` (required on `v0.11.0` and earlier; newer tags also stamp `dist/wgt/config.xml` automatically during `npm run build`).
+2. Clone the release tag into a temporary directory (`git clone --depth 1 --branch vX.Y.Z https://github.com/sauger-dev/sauger.git sauger-release && cd sauger-release`), install dependencies (`npm ci`), and stamp its version into `app/config.xml`: `scripts/ci/set-wgt-version.sh X.Y.Z` (required on `v0.11.0` and earlier; newer tags also stamp `dist/wgt/config.xml` automatically during `npm run build`).
 3. Package locally: `export TIZEN_SECURITY_PROFILE="YourProfileName" && ./scripts/build-wgt.sh`.
 4. Install through Tizen Studio Device Manager or run `tizen install -n dist/Sauger.wgt -t <device>`, then delete the temporary `sauger-release` directory when done.
 

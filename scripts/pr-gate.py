@@ -15,7 +15,7 @@ import json
 import subprocess
 import sys
 
-REPOSITORY = "LiamKenyon/Sauger-Tizen"
+REPOSITORY = "sauger-dev/sauger"
 REQUIRED_CHECKS = (
     "Typecheck, build, and native unit tests",
     "Playwright UI tests (shard 1/3)",

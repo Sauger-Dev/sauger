@@ -2,7 +2,7 @@
 // cases can run under node:test and in a browser harness on the TV (Chromium 108).
 
 export const RELAY_URL = "https://diagnostics.sauger.dev/report";
-const REPO = "LiamKenyon/Sauger-Tizen";
+const REPO = "sauger-dev/sauger";
 const ISSUES_URL = `https://api.github.com/repos/${REPO}/issues`;
 
 /** A fresh destination. `seed` pre-loads open issues as `{ number, title, body, comments? }`. */

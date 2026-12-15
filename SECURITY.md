@@ -6,7 +6,7 @@ Security fixes apply to the latest published release of Sauger on Samsung TVs ru
 
 ## Reporting a vulnerability
 
-Report vulnerabilities in Sauger privately through GitHub's [Private Vulnerability Reporting](https://github.com/LiamKenyon/Sauger-Tizen/security/advisories/new) instead of opening a public issue.
+Report vulnerabilities in Sauger privately through GitHub's [Private Vulnerability Reporting](https://github.com/sauger-dev/sauger/security/advisories/new) instead of opening a public issue.
 
 - Include reproduction steps, affected Sauger version, TV model, and Tizen OS version.
 - Never include access tokens, passwords, signing certificates, or TV DUIDs in reports.

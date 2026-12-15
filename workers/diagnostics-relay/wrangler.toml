@@ -7,7 +7,7 @@ routes = [
 ]
 
 [vars]
-GITHUB_REPO = "LiamKenyon/Sauger-Tizen"
+GITHUB_REPO = "sauger-dev/sauger"
 
 [[ratelimits]]
 name = "DIAGNOSTICS_RATE_LIMITER"
