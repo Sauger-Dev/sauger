@@ -129,6 +129,9 @@ function lowerValues(root: Root): void {
         decl.value = decl.value.replace(/(?<![\w-])clamp\((\d+)px,\s*[\d.]+cqw,\s*(\d+)px\)/g, (_, low, high) => `${(Number(low) + Number(high)) / 2}px`);
         if (decl.prop === "overflow-wrap" && decl.value === "anywhere") decl.cloneBefore({ prop: "word-break", value: "break-word" });
         if (decl.prop.startsWith("transition")) decl.value = decl.value.replace(/(^|,\s*)(translate|scale)(?=\s)/g, "$1transform");
+        // Chromium 63 drops scroll-margin and scroll-padding, so the computed style has nothing for the reveal code to read.
+        // The same value goes in a custom property, which it does keep; `scrollEdge` in skylineScroll.ts reads it back.
+        if (/^scroll-(margin|padding)-(top|bottom)$/.test(decl.prop)) decl.cloneAfter({ prop: `--${decl.prop}`, value: decl.value });
         if (decl.prop === "scale") { decl.prop = "transform"; decl.value = `scale(${decl.value})`; }
         if (decl.prop === "translate") { decl.prop = "transform"; decl.value = `translate(${postcss.list.space(decl.value).join(", ")})`; }
     });

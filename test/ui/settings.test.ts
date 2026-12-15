@@ -1608,6 +1608,31 @@ test("Subtitles keeps its descriptive footer visible below Reset", async () => {
     } finally { await tv.page.context().close(); }
 });
 
+// Chromium 63 (Tizen 5.0) has no scroll-margin or scroll-padding properties, so a computed style has none of them to read.
+test("Settings scrolls to the focused row where the engine has no scroll-margin properties", async () => {
+    const { tv, settings } = await setup();
+    settings.remainingRows = true;
+    try {
+        await openSettings(tv);
+        await tv.page.evaluate(() => {
+            for (const name of ["scrollMarginTop", "scrollMarginBottom", "scrollPaddingBottom"]) {
+                Object.defineProperty(CSSStyleDeclaration.prototype, name, { configurable: true, get: () => undefined });
+            }
+        });
+        await tv.page.locator('[data-focus="subtitles"]').click();
+        await focusPaneRow(tv, "reset-appearance");
+        const visible = await readLive(tv, () => {
+            const footer = document.querySelector('.settings-appearance-footer');
+            const pane = document.querySelector<HTMLElement>('.settings-pane');
+            if (!footer?.isConnected || !pane?.isConnected) return null;
+            return { bottom: footer.getBoundingClientRect().bottom, paneBottom: pane.getBoundingClientRect().bottom, scrollTop: pane.scrollTop, max: pane.scrollHeight - pane.clientHeight };
+        }, null, value => value.scrollTop > 0, 'pane scroll without scroll-margin');
+        assert.ok(visible.scrollTop > 0, JSON.stringify(visible));
+        assert.ok(visible.bottom <= visible.paneBottom, JSON.stringify(visible));
+        assert.ok(visible.max - visible.scrollTop < 96, JSON.stringify(visible));
+    } finally { await tv.page.context().close(); }
+});
+
 test("Settings uses category, row and picker Back focus with no requests on focus", async () => {
     const { tv } = await setup();
     try {

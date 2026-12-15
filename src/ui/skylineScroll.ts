@@ -37,6 +37,18 @@ function settingsRevealBottom(element: HTMLElement, rowBottom: number): number {
     return bottom;
 }
 
+/**
+ * A scroll-margin or scroll-padding edge in pixels. Chromium 63 (Tizen 5.0) drops those properties, so the build also
+ * writes each as `--scroll-margin-top` and the like, which this reads when the computed style has none. 0 when neither is set.
+ */
+function scrollEdge(style: CSSStyleDeclaration, property: "scroll-margin-top" | "scroll-margin-bottom" | "scroll-padding-bottom"): number {
+    const camel = property.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase()) as "scrollMarginTop" | "scrollMarginBottom" | "scrollPaddingBottom";
+    const native = parseFloat(style[camel]);
+    if (Number.isFinite(native)) return native;
+    const lowered = parseFloat(style.getPropertyValue(`--${property}`));
+    return Number.isFinite(lowered) ? lowered : 0;
+}
+
 /** CSS cubic-bezier(x1, y1, x2, y2) as an easing of progress, solved for x by Newton steps then bisection. */
 export function cubicBezier(x1: number, y1: number, x2: number, y2: number): (t: number) => number {
     const at = (a: number, b: number, t: number): number => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3;
@@ -418,10 +430,10 @@ export class SkylineScroll {
         }
         // Up in Search rests the focused poster ring at 495 so the field and filter pills stay
         // on screen. The removed 160.4 scroll-margin pinned a different path and clipped those pills.
-        const topEdge = bounds.top + (searchPoster ? 495 : Math.max(12, parseFloat(margins.scrollMarginTop)));
+        const topEdge = bounds.top + (searchPoster ? 495 : Math.max(12, scrollEdge(margins, "scroll-margin-top")));
         const bottomEdge = bounds.bottom - (container.dataset.view === "search"
-            ? Math.max(32, parseFloat(getComputedStyle(viewport).scrollPaddingBottom) || 0)
-            : Math.max(32, parseFloat(margins.scrollMarginBottom)));
+            ? Math.max(32, scrollEdge(getComputedStyle(viewport), "scroll-padding-bottom"))
+            : Math.max(32, scrollEdge(margins, "scroll-margin-bottom")));
         const revealBottom = viewport.classList.contains("settings-pane") ? settingsRevealBottom(element, rect.bottom) : rect.bottom;
         const delta = posterTop < topEdge ? posterTop - topEdge : revealBottom > bottomEdge ? revealBottom - bottomEdge : 0;
         // Opening selectors scale their rectangles, while scrollTop stays in unscaled CSS pixels.
