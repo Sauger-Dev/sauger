@@ -2,9 +2,9 @@
 
 Local workflows live in `.github/workflows/*.yml` and are cross-checked against `scripts/pr-gate.py` by `scripts/test-pr-gate.py`. This file records only the external GitHub settings not stored in Git.
 
-## External GitHub Apps
+## External checks
 
-- **`Kody Code Review`** (required in `scripts/pr-gate.py`) and **`Sourcery review`** (advisory) are installed GitHub Apps configured in repository settings, not workflow files. Their status context names cannot be changed from `.github/workflows/`.
+The `Standards / ...` checks come from the shared `Artic0din/devkit` reusable workflows pinned in `.github/workflows/baseline.yml` and `issue-triage.yml`. Their job names live in that repository, so renaming them there changes the required contexts below. No GitHub App reviewers are required.
 
 ## `main` branch ruleset
 
@@ -17,17 +17,7 @@ Configured in GitHub (`Settings > Rules > Rulesets > main`, outside Git). Requir
 - `Standards / Repository baseline`
 - `Standards / Pull request hygiene`
 
-`scripts/pr-gate.py` additionally requires each individual build/UI shard job and `Kody Code Review`, plus zero unresolved review threads.
-
-### Kody provider outages
-
-When Kody's model provider is out of quota or unreachable, `Kody Code Review` fails without reviewing. `python3 scripts/pr-gate.py --allow-kody-outage <number>` then prints `READY <head> (kody-outage-bypass)` only when all of these hold:
-
-- `Kody Code Review` is the only failing check, with conclusion `FAILURE`.
-- The latest comment from `plaintext-review` (Kody) was posted after that run started and contains `usage limit is reached`, `Transient error reaching the provider`, or `Code Review Could Not Complete`.
-- Every other check passes and no review thread is unresolved.
-
-A Kody failure with any other latest comment still fails. Without the flag the gate is unchanged. The bypass replaces Kody, not review: run an independent review before merging.
+`scripts/pr-gate.py` additionally requires each individual build/UI shard job, plus zero unresolved review threads.
 
 ## Safely renaming a required check
 
