@@ -1633,6 +1633,22 @@ test("Settings scrolls to the focused row where the engine has no scroll-margin 
     } finally { await tv.page.context().close(); }
 });
 
+test("Settings pane children keep their height instead of shrinking to fit the pane", async () => {
+    const { tv, settings } = await setup();
+    settings.remainingRows = true;
+    try {
+        await openSettings(tv);
+        for (const category of ["general", "playback", "subtitles", "diagnostics"]) {
+            await tv.page.locator(`[data-focus="${category}"]`).click();
+            const shrinking = await tv.page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.settings-pane > *')]
+                .filter(node => getComputedStyle(node).flexShrink !== '0').map(node => node.className));
+            assert.deepEqual(shrinking, [], category);
+            const header = await tv.page.locator('.settings-pane > .settings-pane-header').evaluate(node => node.getBoundingClientRect().height);
+            assert.ok(header >= 72, `${category} header is ${header} tall`);
+        }
+    } finally { await tv.page.context().close(); }
+});
+
 test("Settings uses category, row and picker Back focus with no requests on focus", async () => {
     const { tv } = await setup();
     try {

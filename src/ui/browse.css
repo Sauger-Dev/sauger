@@ -139,6 +139,8 @@
    The detail stack spaces children by 8, then pads the pane body by 18.
    Section labels pad 26 above and 6 below; footers pad 4 above.
    Flex gap keeps that 8 from collapsing into the padding. */
+/* The pane scrolls, so nothing in it may shrink to fit: Chromium 63 (Tizen 5.0) squeezed the header and rows instead of scrolling. */
+.settings-pane > * { flex-shrink: 0; }
 .settings-pane > .settings-pane-header { margin: 0; }
 /* 19pt system text uses a 23px line box, so a three-line footer is 69px and the next label stays 34px below it. */
 .settings-pane > .settings-section-header { margin: 0; padding: 26px 24px 6px; line-height: 23px; }
