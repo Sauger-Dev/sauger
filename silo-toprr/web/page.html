@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toprr</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;padding:24px clamp(16px,4vw,48px) 64px;background:#0a0a0b;color:#f4f4f5;font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:inherit;text-decoration:none}
+h1{margin:0;font-size:28px}
+h2{margin:32px 0 12px;font-size:19px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.muted{color:#a1a1aa}
+button,.btn{border:1px solid #27272a;background:#18181b;color:inherit;border-radius:999px;padding:8px 16px;font:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#f4f4f5;color:#0a0a0b}
+button:disabled{opacity:.4;cursor:default}
+.rail{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:18px 14px;margin-top:20px}
+.brand{flex:0 0 180px;height:100px;border-radius:12px;background:#18181b;border:1px solid #27272a;display:flex;align-items:center;justify-content:center;padding:20px;font-weight:600}
+.brand img{max-width:100%;max-height:100%;object-fit:contain;filter:grayscale(1) brightness(0) invert(1)}
+.brand img.colour{filter:none;border-radius:10px}
+.brand:hover,.brand:focus-visible,.card:hover .poster,.card:focus-visible .poster{border-color:#f4f4f5}
+.card{display:block;min-width:0}
+.rail .card{flex:0 0 150px}
+.poster{position:relative;aspect-ratio:2/3;border-radius:10px;border:1px solid #27272a;background:#18181b;overflow:hidden}
+.poster img{width:100%;height:100%;object-fit:cover;display:block}
+.badge,.rank{position:absolute;top:8px;border-radius:999px;font-size:12px;font-weight:600;padding:2px 8px}
+.badge{right:8px;background:#16a34a}
+.rank{left:8px;background:#000c}
+.name{margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.act{font-size:13px}
+.pager{display:flex;gap:12px;align-items:center;justify-content:center;margin-top:28px}
+</style>
+</head>
+<body>
+<header><h1>Toprr</h1><a class="btn" href="/">Back to Silo</a></header>
+<main id="main" aria-live="polite"><p class="muted">Loading…</p></main>
+<script>
+(function () {
+  var main = document.getElementById("main"), brands, turn = 0;
+  var api = "toprr/api/";
+  function el(tag, cls, text) {
+    var node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+  function get(path) {
+    return fetch(api + path, { credentials: "same-origin" }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (body) {
+        if (res.status === 401 || res.status === 403) throw new Error("Your session has expired. Go back to Silo and open Toprr again.");
+        if (!res.ok) throw new Error(body.error || "Something went wrong (" + res.status + "). Reload the page.");
+        return body;
+      });
+    });
+  }
+  function card(t, rank) {
+    var a = el("a", "card");
+    a.href = t.library ? "/item/" + encodeURIComponent(t.library) : "/requests/" + t.media + "/" + t.id;
+    var poster = el("div", "poster");
+    if (t.poster) { var img = el("img"); img.src = t.poster; img.alt = ""; img.loading = "lazy"; poster.appendChild(img); }
+    if (rank) poster.appendChild(el("span", "rank", "#" + rank));
+    if (t.library) poster.appendChild(el("span", "badge", "In library"));
+    a.append(poster, el("div", "name", t.name), el("div", "act muted", (t.year ? t.year + " · " : "") + (t.library ? "Watch" : "Request")));
+    return a;
+  }
+  function tile(kind, brand) {
+    var a = el("a", "brand");
+    a.href = "#" + kind + "/" + brand.slug;
+    a.setAttribute("aria-label", brand.name);
+    if (!brand.logo) { a.textContent = brand.name; return a; }
+    var img = el("img"); img.alt = brand.name; img.src = brand.logo;
+    // Provider icons are square and in colour; the wordmarks are drawn in white.
+    img.onload = function () { if (img.naturalWidth === img.naturalHeight) img.className = "colour"; };
+    img.onerror = function () { a.textContent = brand.name; };
+    a.appendChild(img);
+    return a;
+  }
+  function brandRow(title, kind, list) {
+    var rail = el("div", "rail");
+    list.forEach(function (b) { rail.appendChild(tile(kind, b)); });
+    main.append(el("h2", "", title), rail);
+  }
+  function topRows(media, holder, mine) {
+    holder.textContent = "";
+    brands.services.forEach(function (service) {
+      var box = el("section"), title = el("h2", "", service.name), rail = el("div", "rail");
+      rail.appendChild(el("p", "muted", "Loading…"));
+      box.append(title, rail);
+      holder.appendChild(box);
+      get("top?slug=" + service.slug + "&media=" + media).then(function (page) {
+        if (mine !== turn) return;
+        if (!page.titles.length) { box.remove(); return; }
+        title.textContent = (page.source === "top10" ? "Top 10 on " : "Popular on ") + service.name;
+        rail.textContent = "";
+        page.titles.forEach(function (t, i) { rail.appendChild(card(t, i + 1)); });
+      }).catch(function (err) { rail.textContent = ""; rail.appendChild(el("p", "muted", err.message)); });
+    });
+  }
+  function toggle(current, choose) {
+    var box = el("div");
+    [["movie", "Movies"], ["series", "TV Shows"]].forEach(function (pair) {
+      var button = el("button", "", pair[1]);
+      button.setAttribute("aria-pressed", String(current === pair[0]));
+      button.onclick = function () { choose(pair[0]); };
+      box.append(button, " ");
+    });
+    return box;
+  }
+  function home(media) {
+    var mine = ++turn;
+    main.textContent = "";
+    if (!brands.ready) { main.appendChild(el("p", "muted", "An administrator needs to add a TMDB API key in Admin, Plugins, Silo Toprr.")); return; }
+    brandRow("Streaming services", "service", brands.services);
+    brandRow("Studios", "studio", brands.studios);
+    brandRow("Networks", "network", brands.networks);
+    var holder = el("div"), tabs = el("div");
+    function choose(next) {
+      var now = ++turn;
+      tabs.textContent = "";
+      tabs.appendChild(toggle(next, choose));
+      topRows(next, holder, now);
+    }
+    main.append(el("h2", "", "Top titles"), tabs, holder);
+    tabs.appendChild(toggle(media, choose));
+    topRows(media, holder, mine);
+  }
+  function browse(kind, slug, media, number) {
+    var mine = ++turn;
+    var list = brands[kind + "s"] || [], brand = list.filter(function (b) { return b.slug === slug; })[0];
+    if (!brand) { home("movie"); return; }
+    if (kind === "network") media = "series";
+    main.textContent = "";
+    var back = el("a", "btn", "← All"); back.href = "#";
+    var head = el("p"); head.appendChild(back);
+    main.append(head, el("h2", "", brand.name));
+    if (kind !== "network") main.appendChild(toggle(media, function (next) { browse(kind, slug, next, 1); }));
+    var grid = el("div", "grid"), pager = el("div", "pager");
+    grid.appendChild(el("p", "muted", "Loading…"));
+    main.append(grid, pager);
+    get("browse?kind=" + kind + "&slug=" + slug + "&media=" + media + "&page=" + number).then(function (page) {
+      if (mine !== turn) return;
+      grid.textContent = "";
+      if (!page.titles.length) grid.appendChild(el("p", "muted", "No titles found."));
+      page.titles.forEach(function (t) { grid.appendChild(card(t)); });
+      if (page.pages > 1) {
+        var prev = el("button", "", "Previous"), next = el("button", "", "Next");
+        prev.disabled = page.page <= 1; next.disabled = page.page >= page.pages;
+        prev.onclick = function () { browse(kind, slug, media, page.page - 1); window.scrollTo(0, 0); };
+        next.onclick = function () { browse(kind, slug, media, page.page + 1); window.scrollTo(0, 0); };
+        pager.append(prev, el("span", "muted", "Page " + page.page + " of " + page.pages), next);
+      }
+    }).catch(function (err) { if (mine === turn) { grid.textContent = ""; grid.appendChild(el("p", "muted", err.message)); } });
+  }
+  function route() {
+    var parts = location.hash.slice(1).split("/");
+    if (parts.length === 2) browse(parts[0], parts[1], "movie", 1);
+    else home("movie");
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", route);
+  // Silo renews the sign-in only while the page keeps calling.
+  setInterval(function () { get("ping").catch(function () {}); }, 60000);
+  get("brands").then(function (body) { brands = body; route(); })
+    .catch(function (err) { main.textContent = ""; main.appendChild(el("p", "muted", err.message)); });
+})();
+</script>
+</body>
+</html>

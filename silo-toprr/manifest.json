@@ -1,0 +1,30 @@
+{
+  "plugin_id": "sauger.silo-toprr",
+  "version": "0.1.0",
+  "checksum": "__CHECKSUM__",
+  "silo_api_version": "v1",
+  "category": "Discover",
+  "capabilities": [
+    { "type": "http_routes.v1", "id": "toprr", "display_name": "Silo Toprr", "description": "Top movies and TV shows per streaming service, and studio and network collections." }
+  ],
+  "http_routes": [
+    { "id": "page", "method": "GET", "path": "/toprr", "access": "authenticated", "navigable": true, "navigation_label": "Toprr", "navigation_kind": "user" },
+    { "id": "api", "method": "GET", "path": "/toprr/api/*", "access": "authenticated" }
+  ],
+  "global_config_schema": [
+    {
+      "key": "settings",
+      "title": "Silo Toprr",
+      "description": "Where the lists come from.",
+      "required": true,
+      "json_schema": "{\"type\":\"object\",\"properties\":{\"tmdb_api_key\":{\"type\":\"string\"},\"region\":{\"type\":\"string\"},\"top10_api_key\":{\"type\":\"string\"}},\"required\":[\"tmdb_api_key\"]}",
+      "admin_form": {
+        "fields": [
+          { "key": "tmdb_api_key", "label": "TMDB API key", "description": "An API key or read access token from themoviedb.org.", "control": "ADMIN_FORM_CONTROL_PASSWORD", "secret": true, "required": true },
+          { "key": "region", "label": "Country", "description": "Two-letter code. Decides what each streaming service offers.", "control": "ADMIN_FORM_CONTROL_TEXT", "placeholder": "GB", "default_value": "GB" },
+          { "key": "top10_api_key", "label": "Streaming Availability API key (optional)", "description": "From movieofthenight.com. Shows each service's own Top 10 instead of TMDB popularity.", "control": "ADMIN_FORM_CONTROL_PASSWORD", "secret": true }
+        ]
+      }
+    }
+  ]
+}

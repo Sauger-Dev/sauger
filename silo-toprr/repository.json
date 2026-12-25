@@ -1,0 +1,94 @@
+{
+  "plugins": [
+    {
+      "binaries": {
+        "linux/amd64": {
+          "checksum": "55fbf471114b46aebe3b787dcd1418d9d6859c7fd742116d7586cc70a4d0c14b",
+          "url": "dist/silo-toprr-linux-amd64"
+        },
+        "linux/arm64": {
+          "checksum": "6d76765b8eb29b97123398c222a062deaac339c71eee9ebb1f4e634d83c0620c",
+          "url": "dist/silo-toprr-linux-arm64"
+        }
+      },
+      "manifest": {
+        "plugin_id": "sauger.silo-toprr",
+        "version": "0.1.0",
+        "silo_api_version": "v1",
+        "supported_platforms": [
+          {
+            "os": "linux",
+            "arch": "amd64"
+          },
+          {
+            "os": "linux",
+            "arch": "arm64"
+          }
+        ],
+        "capabilities": [
+          {
+            "type": "http_routes.v1",
+            "id": "toprr",
+            "display_name": "Silo Toprr",
+            "description": "Top movies and TV shows per streaming service, and studio and network collections."
+          }
+        ],
+        "global_config_schema": [
+          {
+            "key": "settings",
+            "title": "Silo Toprr",
+            "description": "Where the lists come from.",
+            "json_schema": "{\"type\":\"object\",\"properties\":{\"tmdb_api_key\":{\"type\":\"string\"},\"region\":{\"type\":\"string\"},\"top10_api_key\":{\"type\":\"string\"}},\"required\":[\"tmdb_api_key\"]}",
+            "required": true,
+            "admin_form": {
+              "fields": [
+                {
+                  "key": "tmdb_api_key",
+                  "label": "TMDB API key",
+                  "description": "An API key or read access token from themoviedb.org.",
+                  "control": 3,
+                  "required": true,
+                  "secret": true
+                },
+                {
+                  "key": "region",
+                  "label": "Country",
+                  "description": "Two-letter code. Decides what each streaming service offers.",
+                  "control": 1,
+                  "placeholder": "GB",
+                  "default_value": "GB"
+                },
+                {
+                  "key": "top10_api_key",
+                  "label": "Streaming Availability API key (optional)",
+                  "description": "From movieofthenight.com. Shows each service's own Top 10 instead of TMDB popularity.",
+                  "control": 3,
+                  "secret": true
+                }
+              ]
+            }
+          }
+        ],
+        "http_routes": [
+          {
+            "id": "page",
+            "method": "GET",
+            "path": "/toprr",
+            "access": "authenticated",
+            "navigable": true,
+            "navigation_label": "Toprr",
+            "navigation_kind": "user"
+          },
+          {
+            "id": "api",
+            "method": "GET",
+            "path": "/toprr/api/*",
+            "access": "authenticated"
+          }
+        ],
+        "category": "Discover"
+      },
+      "repo_url": "https://github.com/Sauger-Dev/sauger"
+    }
+  ]
+}
