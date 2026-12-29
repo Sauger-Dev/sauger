@@ -1,20 +1,36 @@
 # Sauger
 
-[sauger.dev](https://sauger.dev)
+[sauger.dev](https://sauger.dev) · [Download](https://github.com/sauger-dev/sauger/releases/latest) · [Install guide](docs/install.md) · [Report a problem](https://github.com/sauger-dev/sauger/issues)
 
-Sauger is a modified version of [Auger](https://github.com/Artic0din/Auger-Tizen) by Artic0din and contributors; see [NOTICE.md](NOTICE.md).
+Sauger is a free, open-source Samsung TV client for [Silo](https://siloserver.org), the self-hosted media server.
+It is a fork of [Auger](https://github.com/Artic0din/Auger-Tizen) by Artic0din and contributors, and it follows the interface and behavior of [Silo's own TV apps](#credits).
+Without Auger and Silo there would be no Sauger; see [Credits](#credits).
 
 <p align="center">
   <img src="./assets/readme/hero.svg" width="100%" alt="Sauger, a Silo client for Samsung TV. An independent project, not affiliated with Silo Media L.L.C." />
 </p>
 
-Sauger is a third-party Samsung TV client for [Silo](https://siloserver.org), the self-hosted media server.
-It is not made by, endorsed by, or affiliated with Silo Media L.L.C.
+Sauger is not made by, endorsed by, or affiliated with Silo Media L.L.C.
 
 It is a Tizen web app (`.wgt`) for Samsung TVs running Tizen 5.0 or later.
-Support for versions older than 8.0 is new and still needs testing on real TVs.
+Sauger has been tested on a Tizen 5.0 TV (a 2019 Q60R), and Auger was checked on a Tizen 9 TV.
+Support for other versions older than 8.0 still needs testing on real TVs, so please [report what you find](docs/reporting-bugs.md).
 The installed OS version, not the TV's model year, decides compatibility.
 [FEATURES.md](FEATURES.md) lists what it does today and tracks parity with Silo's Apple TV app.
+
+## Screenshots
+
+These are captured from Sauger running against a demo library, so the titles and artwork are placeholders.
+
+<p align="center">
+  <img src="./assets/readme/screenshots/home.png" width="49%" alt="Sauger's Home screen with a hero title, Continue Watching and Recently Added rows." />
+  <img src="./assets/readme/screenshots/movies.png" width="49%" alt="Sauger's Movies screen with a Library Picks row." />
+</p>
+<p align="center">
+  <img src="./assets/readme/screenshots/settings-general.png" width="32%" alt="Sauger's General settings." />
+  <img src="./assets/readme/screenshots/settings-playback.png" width="32%" alt="Sauger's Playback settings, with quality, bitrate and episode options." />
+  <img src="./assets/readme/screenshots/settings-subtitles.png" width="32%" alt="Sauger's Subtitles settings, with a live preview of the subtitle style." />
+</p>
 
 ## How it works
 
@@ -28,11 +44,18 @@ The installed OS version, not the TV's model year, decides compatibility.
 
 ## Install
 
-Download `Sauger.wgt` from [GitHub Releases](https://github.com/sauger-dev/sauger/releases) once the first release is published, or build it from source.
-Sauger is not yet listed in the Apps2Samsung catalog.
+Sauger is not in Samsung's app store, so you install it yourself.
+The short version, with the full steps in the [install guide](docs/install.md):
+
+1. Put the TV in Developer Mode: open **Apps**, type `12345`, turn **Developer Mode** on, enter your computer's IP address and restart the TV.
+2. Download `Sauger.wgt` from [GitHub Releases](https://github.com/sauger-dev/sauger/releases/latest).
+3. Install it with [Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung) as a custom `.wgt`. It signs the app with a certificate made for your TV.
+
+Sauger is not in the Apps2Samsung catalog yet. Until it is, use its custom `.wgt` option as above.
+Once it is listed, you can pick Sauger from its app list instead.
 
 Sauger installs as a new app, separate from Auger, so you sign in again.
-See [Releasing](docs/releasing.md#sideloading-a-build) for sideloading.
+If you use Tizen Studio instead, see [Sideloading a build](docs/releasing.md#sideloading-a-build).
 
 ## Build from source
 
@@ -80,10 +103,18 @@ Problems with the server or its API belong in [silo-server](https://github.com/S
 
 ## Credits
 
-- **Auger.** Sauger is built on [Auger](https://github.com/Artic0din/Auger-Tizen). You can [support its author](https://buymeacoffee.com/plaintextlab).
-- **Silo.** Sauger is an independent client for [Silo](https://siloserver.org).
+Sauger is a small change on top of other people's much bigger work.
+
+- **Auger.** Sauger is a fork of [Auger](https://github.com/Artic0din/Auger-Tizen) by Artic0din and the Auger contributors, who built the Tizen app that Sauger is forked from. Sauger adds Tizen 5.0 support and a new brand on that foundation. If you like Sauger, please [support Auger's author](https://buymeacoffee.com/plaintextlab) and star [Auger](https://github.com/Artic0din/Auger-Tizen).
+- **Silo.** Sauger is a client for [Silo](https://siloserver.org), the media server made by Silo Media L.L.C. and the [Silo-Server](https://github.com/Silo-Server) community. Everything Sauger shows comes from a Silo server over its `/api/v2`, and the server does the hard work of planning and transcoding playback.
 - **Silo's TV apps.** The interface follows Silo's [Skyline design guide](https://github.com/Silo-Server/silo-apple/blob/main/docs/skyline-design-guide.md).
-  Behavior is ported from [silo-apple](https://github.com/Silo-Server/silo-apple) and compared with [silo-android](https://github.com/Silo-Server/silo-android).
+  Behavior is ported from [silo-apple](https://github.com/Silo-Server/silo-apple) and compared with [silo-android](https://github.com/Silo-Server/silo-android), both shared under the AGPL.
+  The signal blue, red and orange in Sauger's brand are Silo's published colors.
+- **Apps2Samsung.** [Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung) is how most people install Sauger on a TV.
+- **Fonts and libraries.** Space Grotesk and the other third-party code, fonts and marks are listed with their licenses in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+Sauger is an independent project. It is not made by, endorsed by, or affiliated with Silo Media L.L.C. or Auger's authors.
+See [NOTICE.md](NOTICE.md) for what was changed from Auger.
 
 ## License and trademarks
 

@@ -14,3 +14,11 @@ Sauger is written capitalised in text and lowercase in the wordmark.
 The blue, red and orange are Silo's published palette.
 The mark is a silo dome over an auger spiral; it must not be changed to resemble Silo's or Auger's logos.
 Type is Space Grotesk (SIL Open Font License 1.1), converted to outlines in the artwork.
+
+| File | Use |
+| --- | --- |
+| `sauger-mark.svg`, `sauger-icon.svg` | The mark on its own |
+| `sauger-wordmark.svg` | The mark with the lowercase wordmark, for dark backgrounds |
+| `sauger-tv-icon.svg`, `sauger-tv-icon-512x423.png` | The Samsung TV app icon |
+| `sauger-avatar.svg`, `sauger-avatar-1024.png` | The GitHub organisation and profile picture |
+| `sauger-social-1280x640.png` | The GitHub social preview and the website's link preview |

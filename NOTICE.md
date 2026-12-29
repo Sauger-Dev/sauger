@@ -10,4 +10,6 @@ Changes made from December 2026:
 - Renamed to Sauger, with new artwork, package ID and diagnostics addresses.
 
 `CHANGELOG.md` entries from before the rename record Auger's releases.
+The interface and behavior follow Silo's TV apps, [silo-apple](https://github.com/Silo-Server/silo-apple) and [silo-android](https://github.com/Silo-Server/silo-android), which are licensed under the AGPL.
+Sauger is a client for [Silo](https://siloserver.org); Silo and the Silo logo are trademarks of Silo Media L.L.C.
 Sauger is not endorsed by Auger's authors, or affiliated with Silo Media L.L.C.

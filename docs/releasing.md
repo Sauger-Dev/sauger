@@ -104,6 +104,7 @@ Preview the GitHub Release body locally with `python3 scripts/generate-changelog
 Sauger is not yet listed in the [Apps2Samsung community catalog](https://github.com/Apps2Samsung/tizen-community-packages).
 Listing it takes a package entry there that tracks this repository's GitHub Releases.
 The package ID is `SaugerTv01.Sauger`, so Tizen treats Sauger as a separate app from Auger.
+Until it is listed, people install the release `Sauger.wgt` as a custom app in Apps2Samsung; see the [install guide](install.md).
 
 ## Sideloading a build
 
