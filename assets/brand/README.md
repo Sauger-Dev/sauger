@@ -12,7 +12,7 @@ Sauger is written capitalised in text and lowercase in the wordmark.
 | Text | `#F1F4F8` |
 
 The blue, red and orange are Silo's published palette.
-The mark is a silo dome over an auger spiral; it must not be changed to resemble Silo's or Auger's logos.
+The mark is a capital S set in Space Grotesk, inside a ring of three arcs in the brand colours (blue, red, orange). It is original artwork and must not be changed to resemble Silo's or Auger's logos.
 Type is Space Grotesk (SIL Open Font License 1.1), converted to outlines in the artwork.
 
 | File | Use |
