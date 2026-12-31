@@ -148,6 +148,8 @@ export function pinScreen(profile: ProfileSummary, baseUrl: string, notes: reado
             controls,
             // Apple focuses the centre key so the pad's four neighbours are one move away.
             focus: "5",
+            // The remote's number keys type the PIN, as the on-screen pad does.
+            digit: append,
             translated: true,
             dispose: () => { stopCatalog(); late.clear(); },
             // onExitCommand: Back deletes a digit, and leaves only when none is left.

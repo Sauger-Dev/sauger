@@ -210,6 +210,57 @@ tvTest("OK on a key adds the digit, delete and Back remove one, and Back on an e
     assert.equal(await tv.focused(), "profile:p-kid");
 });
 
+// The Samsung remote's 0-9 keys arrive as plain keydown events with key codes 48-57 and no `key` (what `tv.remote` sends).
+const REMOTE_DIGIT = (digit: string): number => 48 + Number(digit);
+
+tvTest("the remote's number keys type the PIN without moving focus, and the fourth digit sends it", async (tv) => {
+    await openPin(tv);
+    const check = tv.fake.hold("/profiles/p-kid/verify-pin", true);
+    await tv.remote(REMOTE_DIGIT("2"));
+    assert.equal(await filled(tv), 1, "a remote 2 fills a dot");
+    assert.equal(await tv.focused(), "5", "typing leaves focus on the pad key it was on");
+    for (const digit of "46") await tv.remote(REMOTE_DIGIT(digit));
+    assert.equal(await filled(tv), 3);
+    assert.equal(tv.fake.paths().includes("POST /profiles/p-kid/verify-pin"), false, "three digits send nothing");
+    await tv.remote(REMOTE_DIGIT("8"));
+    await tv.page.locator(".pin-status .marquee-spinner").waitFor();
+    assert.equal(await filled(tv), 4);
+    await tv.remote(REMOTE_DIGIT("1"));
+    assert.equal(await filled(tv), 4, "a digit while the PIN is being checked is ignored");
+    check.release();
+    await tv.eventually(async () => (await tv.page.evaluate(() => window.harness.profiles)).length === 1, "the profile to open with the typed PIN");
+});
+
+tvTest("number keys mix with the pad, a wrong PIN restarts the entry, and Back removes a typed digit", async (tv) => {
+    await openPin(tv);
+    await tv.remote(REMOTE_DIGIT("0"));
+    await tv.page.locator(key("0")).click();
+    await tv.remote(REMOTE_DIGIT("0"));
+    await tv.remote(REMOTE_DIGIT("0"));
+    await tv.page.getByText("Wrong PIN. Try again.").waitFor();
+    assert.equal(await tv.page.locator(".pin-dots").getAttribute("aria-label"), "0 of 4 digits entered");
+    await tv.remote(REMOTE_DIGIT("7"));
+    assert.equal(await filled(tv), 1, "the next typed digit starts a new entry");
+    await tv.remote(REMOTE_DIGIT("3"));
+    await tv.remote(BACK);
+    assert.equal(await filled(tv), 1, "Back removes the last typed digit");
+    assert.equal(await tv.screen(), "pin");
+});
+
+tvTest("a keyboard's number row and numpad (key codes 96-105) type digits, a held key types one, and a shifted digit types none", async (tv) => {
+    await openPin(tv);
+    await tv.page.keyboard.press("3");
+    await tv.remote(105);
+    assert.equal(await filled(tv), 2, "the number row and the numpad both type");
+    await tv.page.keyboard.press("Shift+1");
+    assert.equal(await filled(tv), 2, "Shift+1 is a symbol, not a digit");
+    await tv.down(REMOTE_DIGIT("4"));
+    await tv.down(REMOTE_DIGIT("4"), true);
+    await tv.down(REMOTE_DIGIT("4"), true);
+    await tv.up(REMOTE_DIGIT("4"));
+    assert.equal(await filled(tv), 3, "key repeat from a held digit does not type more");
+});
+
 tvTest("Cancel returns to the picker", async (tv) => {
     await openPin(tv);
     await tv.page.locator(key("cancel")).click();

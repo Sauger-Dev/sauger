@@ -56,3 +56,16 @@ export function remoteKey(event: KeyboardEvent, scope: EventTarget | null = even
     const key = physicalKey(event);
     return key === undefined || !readsRightToLeft(scope) ? key : MIRRORED[key] ?? key;
 }
+
+/**
+ * The digit a number-pad press types, or undefined for anything else. The Samsung remote's 0-9 keys send key codes
+ * 48-57 (the keyboard's numpad sends 96-105), and older Tizen builds can leave `event.key` empty, so the code is the fallback.
+ * A shifted or modified press is a shortcut, not a digit.
+ */
+export function digitKey(event: KeyboardEvent): string | undefined {
+    if (event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return undefined;
+    if (/^[0-9]$/.test(event.key)) return event.key;
+    if (event.keyCode >= 48 && event.keyCode <= 57) return String(event.keyCode - 48);
+    if (event.keyCode >= 96 && event.keyCode <= 105) return String(event.keyCode - 96);
+    return undefined;
+}

@@ -55,6 +55,7 @@ function exit(): void {
     leave.call(current);
 }
 
+/** Asks the TV to deliver the media and number keys, which some firmware only sends to an app that registers them. */
 function registerMediaKeys(): void {
     const input = field(field(globalThis, "tizen"), "tvinputdevice");
     const register = field(input, "registerKey");
@@ -65,7 +66,7 @@ function registerMediaKeys(): void {
     let keys: unknown;
     try { keys = supported.call(input); } catch { return; }
     if (!Array.isArray(keys)) return;
-    for (const name of ["MediaPlayPause", "MediaPlay", "MediaPause", "MediaStop", "MediaRewind", "MediaFastForward"]) {
+    for (const name of ["MediaPlayPause", "MediaPlay", "MediaPause", "MediaStop", "MediaRewind", "MediaFastForward", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]) {
         if (!keys.some((key: unknown) => field(key, "name") === name)) continue;
         try { register.call(input, name); } catch {
             // A refused optional key must not prevent the other supported keys from registering.

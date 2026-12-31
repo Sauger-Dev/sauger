@@ -6,7 +6,7 @@
 import { applyScreenDirection } from "../i18n/direction.ts";
 import { SOURCE_LANGUAGE } from "../i18n/language.ts";
 import { translate } from "../i18n/translate.ts";
-import { remoteKey } from "./keys.ts";
+import { digitKey, remoteKey } from "./keys.ts";
 import { listenSelectRelease } from "./selectRelease.ts";
 
 export interface Control {
@@ -33,6 +33,8 @@ export interface Screen {
     readonly focus: string;
     /** Undefined: Back is not handled here and reaches the app's own handler. */
     readonly back: (() => void) | undefined;
+    /** The remote's number keys (0-9) on a screen that takes digits, such as the PIN pad. Undefined: digits are left to the browser. */
+    readonly digit?: (digit: string) => void;
     /** True once the screen's text is on the catalog: it then follows the shown language and direction instead of carrying `lang="en"`. */
     readonly translated?: boolean;
     /** Runs once when another screen replaces this one, or the host is destroyed: stop listening for anything the screen subscribed to. */
@@ -149,6 +151,12 @@ export class ScreenHost {
 
     private readonly onKey = (event: KeyboardEvent): void => {
         const screen = this.current;
+        const typed = screen?.digit === undefined || event.repeat ? undefined : digitKey(event);
+        if (typed !== undefined) {
+            event.preventDefault();
+            screen?.digit?.(typed);
+            return;
+        }
         const key = remoteKey(event);
         if (screen === undefined || key === undefined) {
             return;
