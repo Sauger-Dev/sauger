@@ -64,7 +64,7 @@ import { HUDState } from "./hudState.ts";
 import { AudiobookSleepTimer } from "./audiobookSleepTimer.ts";
 import type { StartupSettings, StartupSettingsCache } from "./startupSettings.ts";
 import { textIsRightToLeft } from "../i18n/direction.ts";
-import { UP_NEXT_PREVIEW, upNextPreviewLeft } from "./upNextPreview.ts";
+import { avplayRect, UP_NEXT_PREVIEW, upNextPreviewLeft } from "./upNextPreview.ts";
 import { type LiveStats, type PlaybackStatus, planStats, videoOptions, type PlayerHUD } from "./playerHUD.ts";
 import { PlayerSettingsFlusher, sessionPlayerSettingsTransport } from "./playerSettingsFlusher.ts";
 import { DEFAULT_STILL_WATCHING_THRESHOLD, PlayerStillWatchingGuard } from "./stillWatchingGuard.ts";
@@ -350,7 +350,13 @@ export interface PlaybackDeps {
      * `webapis.productinfo.getRealModel()` and the package version, for the server's device-quirk match.
      * `probeScope` holds the `webapis` both panel probes read; absent reads the page's own.
      */
-    readonly device: { readonly model: string; readonly appVersion: string; readonly probeScope?: unknown };
+    readonly device: {
+        readonly model: string;
+        readonly appVersion: string;
+        readonly probeScope?: unknown;
+        /** This firmware reads AVPlay's display rectangle origin at twice its value on a 4K panel (`avplayRect`). */
+        readonly doublesUhdDisplayOrigin?: boolean;
+    };
     readonly exits: PlaybackExits;
     /** The profile spoiler owner. Absent reads as both switches off. */
     readonly spoilers?: () => EpisodeSpoilerSettings;
@@ -4810,7 +4816,8 @@ export class PlaybackController implements PlayerControls, WatchPartyPlaybackHos
         const next = this.displayRect(attempt);
         const current = attempt.appliedRect;
         if (current !== undefined && current[0] === next[0] && current[1] === next[1] && current[2] === next[2] && current[3] === next[3]) return;
-        this.deps.avplay.setDisplayRect(next[0], next[1], next[2], next[3]);
+        const sent = avplayRect(next, this.deps.device.doublesUhdDisplayOrigin === true && attempt.panelResolution === "2160p");
+        this.deps.avplay.setDisplayRect(sent[0], sent[1], sent[2], sent[3]);
         attempt.appliedRect = next;
     }
 
