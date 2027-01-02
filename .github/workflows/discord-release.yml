@@ -34,7 +34,7 @@ on:
         default: false
     secrets:
       DISCORD_RELEASES_WEBHOOK:
-        required: true
+        required: false
 
 permissions:
   contents: read
@@ -156,8 +156,9 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "${DISCORD_RELEASES_WEBHOOK}" ]; then
-            echo "DISCORD_RELEASES_WEBHOOK is not set" >&2
-            exit 1
+            # Forks and new repositories have no webhook; a release is not a failure for that.
+            echo "::notice title=Discord::DISCORD_RELEASES_WEBHOOK is not set, so nothing was posted."
+            exit 0
           fi
           err="$RUNNER_TEMP/discord-webhook.err"
           body="$RUNNER_TEMP/discord-webhook.body"

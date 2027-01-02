@@ -4,7 +4,7 @@ Local workflows live in `.github/workflows/*.yml` and are cross-checked against 
 
 ## External checks
 
-The `Standards / ...` checks come from the shared `Artic0din/devkit` reusable workflows pinned in `.github/workflows/baseline.yml` and `issue-triage.yml`. Their job names live in that repository, so renaming them there changes the required contexts below. No GitHub App reviewers are required.
+The `Standards / ...` checks are local: `.github/workflows/baseline.yml` calls its job `Standards` and runs `.github/workflows/standards.yml`, whose jobs are `Repository baseline` (required files exist) and `Pull request hygiene` (a pull request title is a Conventional Commit). GitHub joins the two names, so renaming either job changes the required contexts below. `issue-triage.yml` still calls the shared `Artic0din/devkit` workflow. No GitHub App reviewers are required.
 
 ## `main` branch ruleset
 

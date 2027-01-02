@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Create the Tizen security profile CI signs with, and export its name as TIZEN_SECURITY_PROFILE.
-# Always generates a fresh author certificate paired with the Tizen SDK's public default
+# Always generates a fresh self-signed author certificate (keytool) paired with the Tizen SDK's public default
 # distributor certificate so public CI artifacts and GitHub Releases never embed personal
 # Samsung TV certificates or DUIDs. Apps2Samsung re-signs the .wgt with each user's own
 # Samsung certificate; personal sideloading signs locally with TIZEN_SECURITY_PROFILE.
@@ -79,11 +79,18 @@ PY
 profile="sauger-public"
 signing="public"
 password="$(head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9')"
-tizen certificate -a sauger-public -p "${password}" -f sauger-public -- "${work_dir}"
-# The CLI's output directory varies by version; a missing search root is not an error.
-author_p12="$(find_one "${work_dir}" "${HOME}"/tizen-*data/keystore -name sauger-public.p12)"
-if [[ -z "${author_p12}" ]]; then
-    echo "error: tizen certificate did not create sauger-public.p12." >&2
+# `tizen certificate` signs the author certificate with Samsung's "Tizen Developers CA", which expired on
+# 2027-01-01, so it now fails with "Failed to create author certificate". The author certificate only names
+# the publisher and Apps2Samsung re-signs the package per TV, so a self-signed one from the JDK's keytool
+# does the same job and does not depend on that CA.
+author_p12="${work_dir}/sauger-public.p12"
+rm -f "${author_p12}"
+"${java_bin}/keytool" -genkeypair -alias sauger-public -keyalg RSA -keysize 2048 -validity 3650 \
+    -sigalg SHA256withRSA -storetype PKCS12 -keystore "${author_p12}" \
+    -storepass "${password}" -keypass "${password}" \
+    -dname "CN=Sauger, O=Sauger, C=GB" >/dev/null
+if [[ ! -s "${author_p12}" ]]; then
+    echo "error: keytool did not create sauger-public.p12." >&2
     exit 1
 fi
 # The SDK's public default distributor certificate and its documented password (no TV DUIDs).

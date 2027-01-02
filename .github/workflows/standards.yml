@@ -1,0 +1,58 @@
+name: Standards
+
+# Called by baseline.yml as the job "Standards", so the checks report as "Standards / Repository baseline"
+# and "Standards / Pull request hygiene", the contexts the main ruleset and scripts/pr-gate.py require.
+on:
+  workflow_call:
+    inputs:
+      required-files:
+        description: Comma-separated files that must exist in the repository root
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  baseline:
+    name: Repository baseline
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Required files exist and are not empty
+        env:
+          REQUIRED_FILES: ${{ inputs.required-files }}
+        run: |
+          set -euo pipefail
+          missing=0
+          IFS=',' read -ra files <<< "${REQUIRED_FILES}"
+          for file in "${files[@]}"; do
+            file="$(echo "${file}" | xargs)"
+            if [ ! -s "${file}" ]; then
+              echo "::error title=Missing file::${file} is missing or empty."
+              missing=1
+            fi
+          done
+          exit "${missing}"
+
+  hygiene:
+    name: Pull request hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pull request title is a Conventional Commit
+        env:
+          EVENT: ${{ github.event_name }}
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          set -euo pipefail
+          if [ "${EVENT}" != "pull_request" ]; then
+            echo "Not a pull request; nothing to check."
+            exit 0
+          fi
+          # The Release workflow picks the version from these types, so a title outside them releases nothing by accident.
+          pattern='^(feat|fix|perf|revert|docs|chore|ci|test|refactor|style|build)(\([^)]+\))?!?: .+'
+          if ! [[ "${TITLE}" =~ ${pattern} ]]; then
+            echo "::error title=Pull request title::'${TITLE}' should look like 'fix: describe the change' (feat, fix, perf, revert, docs, chore, ci, test, refactor, style or build)."
+            exit 1
+          fi

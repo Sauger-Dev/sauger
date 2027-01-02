@@ -179,9 +179,9 @@ class WorkflowAlignmentTest(unittest.TestCase):
         workflows_dir = Path(__file__).resolve().parent.parent / ".github" / "workflows"
         job_names: set[str] = set()
         workflow_names: dict[str, str] = {}
-        # External reusable workflow checks whose child job names live in Artic0din/devkit.
+        # Reusable workflow checks report as "<caller job name> / <called job name>".
         reusable_workflow_checks = {
-            ("Standards", "Artic0din/devkit/.github/workflows/baseline.yml@"): {
+            ("Standards", "./.github/workflows/standards.yml"): {
                 "Standards / Repository baseline",
                 "Standards / Pull request hygiene",
             },

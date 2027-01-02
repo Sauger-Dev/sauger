@@ -370,6 +370,29 @@ class UnpublishedTagTest(unittest.TestCase):
         )
 
 
+class UnprefixedTagTest(unittest.TestCase):
+    """The first release, 0.1.0, was published by hand with a tag that has no v."""
+
+    def test_parse_accepts_both_spellings(self):
+        self.assertEqual(release.parse_tag("0.1.0").version, release.parse_tag("v0.1.0").version)
+        self.assertIsNone(release.parse_tag("vv0.1.0"))
+        self.assertIsNone(release.parse_tag("release-1"))
+
+    def test_next_version_follows_an_unprefixed_release(self):
+        result = plan(["0.1.0"], "fix: stop a crash")
+        self.assertTrue(result.should_release)
+        self.assertEqual(result.version, "0.1.1")
+        self.assertEqual(result.tag, "v0.1.1")
+        self.assertEqual(result.previous_tag, "0.1.0")
+
+    def test_a_docs_only_change_still_releases_nothing(self):
+        self.assertFalse(plan(["0.1.0"], "docs: reword the readme").should_release)
+
+    def test_the_newer_of_mixed_spellings_wins(self):
+        result = plan(["0.1.0", "v0.1.1"], "fix: another")
+        self.assertEqual((result.version, result.previous_tag), ("0.1.2", "v0.1.1"))
+
+
 class TizenLimitsTest(unittest.TestCase):
     def test_limits(self):
         self.assertEqual(

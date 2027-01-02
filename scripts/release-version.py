@@ -46,7 +46,7 @@ NUMERIC_ID = r"(?:0|[1-9]\d*)"
 PRERELEASE_ID = rf"(?:{NUMERIC_ID}|\d*[A-Za-z-][0-9A-Za-z-]*)"
 BUILD_ID = r"[0-9A-Za-z-]+"
 TAG = re.compile(
-    rf"v({NUMERIC_ID})\.({NUMERIC_ID})\.({NUMERIC_ID})"
+    rf"v?({NUMERIC_ID})\.({NUMERIC_ID})\.({NUMERIC_ID})"
     rf"(?:-({PRERELEASE_ID}(?:\.{PRERELEASE_ID})*))?"
     rf"(?:\+({BUILD_ID}(?:\.{BUILD_ID})*))?"
 )
@@ -322,7 +322,7 @@ def git(*args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
 
 
 def tags_at(target: str) -> list[str]:
-    return git("tag", "--points-at", target, "--list", "v*").stdout.split()
+    return git("tag", "--points-at", target, "--list").stdout.split()
 
 
 def is_already_released(
@@ -368,7 +368,7 @@ def main(argv: list[str]) -> int:
         target = git(
             "rev-parse", "--verify", f"{args.target}^{{commit}}"
         ).stdout.strip()
-        tags = git("tag", "--list", "v*").stdout.split()
+        tags = git("tag", "--list").stdout.split()
         if args.published_tags_file is None:
             published = exact_tags(tags)
         else:
