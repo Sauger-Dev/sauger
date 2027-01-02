@@ -3,6 +3,7 @@ import { mountAccounts, type AccountsScreen } from "../../src/ui/accounts.ts";
 import type { SavedAccount } from "../../src/session/accounts.ts";
 import { SHIPPED_LANGUAGES, setAppLanguage } from "../../src/i18n/language.ts";
 import { catalogListenerCount, registerCatalog } from "../../src/i18n/translate.ts";
+import type { UpdateSource } from "../../src/update/releaseCheck.ts";
 import { FakeAVPlay } from "../native/support/fakeAVPlay.ts";
 import { FakeKeyManager, MemoryPublicStorage } from "../native/support/keyManager.ts";
 
@@ -22,6 +23,19 @@ let accountsScreen: AccountsScreen | undefined;
 let exits = 0;
 let exitFails = false;
 const registeredKeys: string[] = [];
+
+/** A release check that has already found `window.__saugerUpdate`, so the tests cover what the app does with the answer, not GitHub. */
+const fakeUpdate = (latest: string): UpdateSource => {
+    let announced = false;
+    return {
+        currentVersion: "0.0.1",
+        status: { state: "available", version: latest },
+        start: () => undefined,
+        subscribe: () => () => undefined,
+        unannounced: () => announced ? undefined : latest,
+        markAnnounced: () => { announced = true; window.appHarness.announcements++; },
+    };
+};
 
 const mount = (withPlayer = true, allowAudiobooks = false): void => {
     accountsScreen?.destroy();
@@ -46,6 +60,7 @@ const mount = (withPlayer = true, allowAudiobooks = false): void => {
             exits++;
         },
         ...(allowAudiobooks ? { allowAudiobooks: true } : {}),
+        ...(typeof (window as { __saugerUpdate?: string }).__saugerUpdate === "string" ? { update: fakeUpdate((window as { __saugerUpdate?: string }).__saugerUpdate!) } : {}),
     });
 };
 
@@ -55,6 +70,7 @@ const harness = {
     keyManager,
     registeredKeys,
     get exits() { return exits; },
+    announcements: 0,
     failExit() { exitFails = true; },
     mount,
     destroy() { accountsScreen?.destroy(); accountsScreen = undefined; app?.destroy(); },

@@ -7,6 +7,7 @@
 // profile authority changes, it aborts its requests, drops its data and removes that container,
 // and does nothing else: whoever reacts to the change (the profile screens) owns the root then.
 
+import type { UpdateSource } from "../update/releaseCheck.ts";
 import { type Clock, systemClock } from "../api/clock.ts";
 import { ApiError } from "../api/errors.ts";
 import { browseCache } from "../session/browseCache.ts";
@@ -103,6 +104,8 @@ import type { RoomSocketFactory } from "./watchPartySocket.ts";
 export type { PlayRequest } from "./browseModel.ts";
 
 export interface BrowseOptions {
+    /** The GitHub release check, shown in Settings → About. */
+    readonly update?: UpdateSource;
     /** Signed in, with a profile selected (and its PIN verified when it has one). */
     readonly server: ConnectedServer;
     /** Browse hides itself and ignores keys until `resumeAfterPlayback`. */
@@ -3027,6 +3030,7 @@ export function mountBrowse(root: HTMLElement, options: BrowseOptions): Browse {
                 if (spoilersBeforeSettings?.hidesImages !== spoilersAfterSettings?.hidesImages || spoilersBeforeSettings?.hidesOverviews !== spoilersAfterSettings?.hidesOverviews) shell.repaint();
                 probeWatchParty();
             }, server.profileLaunch, {
+                ...(options.update === undefined ? {} : { update: options.update }),
                 ...(showAudiobooks === undefined ? {} : { showAudiobooks }),
                 stillWatching,
                 playerSettings,

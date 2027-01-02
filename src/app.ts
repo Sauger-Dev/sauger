@@ -8,6 +8,8 @@ import type { LogoutResult } from "./session/session.ts";
 import { mountBrowse, type Browse, type PlayRequest } from "./ui/browse.ts";
 import type { WatchPartyHub } from "./ui/watchPartyHub.ts";
 import { mountExitDialog, type ExitDialog } from "./ui/exitDialog.ts";
+import { mountUpdateDialog, type UpdateDialog } from "./ui/updateDialog.ts";
+import type { UpdateSource } from "./update/releaseCheck.ts";
 import { remoteKey } from "./ui/keys.ts";
 import { avatarReference, avatarText } from "./ui/profilePicker.ts";
 import { mountProfiles, type ProfileHandoff, type ProfileScreens } from "./ui/profiles.ts";
@@ -27,6 +29,8 @@ export interface AppOptions {
     readonly exit: () => void;
     /** Browse's `allowAudiobooks`. The Samsung TV app leaves it unset; only tests of the hidden audiobook code set it. */
     readonly allowAudiobooks?: boolean;
+    /** Reads GitHub for a newer Sauger release. Unset in tests that do not cover it. */
+    readonly update?: UpdateSource;
 }
 
 export interface SiloApp { destroy(): void; }
@@ -51,6 +55,7 @@ export function mountApp(root: HTMLElement, options: AppOptions): SiloApp {
     let audiobookHost: AudiobookHost | undefined;
     let profile: ProfileHandoff | undefined;
     let exitDialog: ExitDialog | undefined;
+    let updateDialog: UpdateDialog | undefined;
     let reconcileStartup: (() => void) | undefined;
     let destroyed = false;
     let activeServer: ConnectedServer | undefined;
@@ -155,6 +160,8 @@ export function mountApp(root: HTMLElement, options: AppOptions): SiloApp {
         profile?.signal.removeEventListener("abort", stopContent);
         profile = undefined;
         closeExit();
+        updateDialog?.destroy();
+        updateDialog = undefined;
         player?.destroy();
         player = undefined;
         audiobookHost?.destroy();
@@ -332,6 +339,7 @@ export function mountApp(root: HTMLElement, options: AppOptions): SiloApp {
         const content = mountBrowse(root, {
             server,
             diagnostics,
+            ...(options.update === undefined ? {} : { update: options.update }),
             ...(options.allowAudiobooks === true ? { allowAudiobooks: true } : {}),
             sendDiagnostics: (collector, signal, category) => sendDiagnosticsReportFor(collector.reportFor(category), activeCore.fetch, { signal }),
             profileName: active.profile.name,
@@ -419,6 +427,7 @@ export function mountApp(root: HTMLElement, options: AppOptions): SiloApp {
             });
         }
         browse = content;
+        announceUpdate();
     };
 
     const playAudiobook = (active: ProfileHandoff, content: Browse, request: AudiobookPlayRequest): void => {
@@ -442,7 +451,7 @@ export function mountApp(root: HTMLElement, options: AppOptions): SiloApp {
     };
 
     const appOverlayActive = (): boolean =>
-        accounts !== undefined || addProfileOpen || exitDialog !== undefined;
+        accounts !== undefined || addProfileOpen || exitDialog !== undefined || updateDialog !== undefined;
 
     const flushDeferredWatchParty = (): void => {
         if (destroyed || appOverlayActive()) return;
@@ -562,6 +571,20 @@ export function mountApp(root: HTMLElement, options: AppOptions): SiloApp {
             : startPlayback(root, server, request, { onBack: resume, onEnd: resume, onError: resume }, options.player, () => content.spoilers(), activeCore.publicStorage, content.resolutionCap(), diagnostics, record => triggerAutoReport(record), content.playerSettings(), () => content.stillWatchingThreshold(), hub === undefined ? undefined : { hub }, content.startupSettings());
     };
 
+    /** Once per new version, and only over Browse: never during playback, sign-in, the exit prompt or another overlay. */
+    const announceUpdate = (): void => {
+        const source = options.update;
+        if (source === undefined || destroyed || browse === undefined || player !== undefined || appOverlayActive()) return;
+        const latest = source.unannounced();
+        if (latest === undefined) return;
+        source.markAnnounced(latest);
+        updateDialog = mountUpdateDialog(root, source.currentVersion, latest, () => {
+            updateDialog = undefined;
+            browse?.notifyOverlayClosed();
+            flushDeferredWatchParty();
+        });
+    };
+
     const onBack = (event: KeyboardEvent): void => {
         if (destroyed || event.defaultPrevented || remoteKey(event) !== "back" || exitDialog !== undefined) {
             return;
@@ -599,6 +622,8 @@ export function mountApp(root: HTMLElement, options: AppOptions): SiloApp {
         } else activeServer.profileLaunch.recordActive();
     };
     const onPageHide = (): void => { activeServer?.profileLaunch.recordAway(); destroy(); };
+    const stopUpdates = options.update?.subscribe(announceUpdate);
+    options.update?.start();
     const destroy = (): void => {
         if (destroyed) {
             return;
@@ -612,6 +637,7 @@ export function mountApp(root: HTMLElement, options: AppOptions): SiloApp {
         window.removeEventListener("keydown", onAudiobookMediaKey, true);
         window.removeEventListener("pagehide", onPageHide);
         document.removeEventListener("visibilitychange", onVisibility);
+        stopUpdates?.();
         stopContent();
         profiles?.destroy();
         profiles = undefined;

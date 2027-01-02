@@ -2597,6 +2597,42 @@ appTest("missing AVPlay gives a usable Back state without creating a playback se
     assert.equal(await tv.focused(), "play");
 });
 
+appTest("a newer GitHub release is announced once over Home, and Back closes it without opening Exit", async tv => {
+    new FakeSettings(tv.fake);
+    await signIn(tv, true);
+    assert.equal(await tv.page.getByRole("alertdialog", { name: "Update available" }).count(), 0, "no dialog without a newer release");
+    await tv.page.evaluate(() => { (window as { __saugerUpdate?: string }).__saugerUpdate = "0.1.1"; window.appHarness.mount(); });
+    const dialog = tv.page.getByRole("alertdialog", { name: "Update available" });
+    await dialog.waitFor({ state: "visible" });
+    assert.match(await dialog.innerText(), /Sauger 0\.1\.1 is out\. You have 0\.0\.1\./);
+    assert.match(await dialog.innerText(), /github\.com\/sauger-dev\/sauger\/releases\/latest/);
+    assert.equal(await tv.focused(), "update-ok");
+    assert.equal(await tv.page.evaluate(() => window.appHarness.announcements), 1);
+    await tv.remote(10009);
+    assert.equal(await dialog.count(), 0);
+    assert.equal(await tv.page.getByRole("dialog", { name: "Exit Sauger?" }).count(), 0, "Back closed only the update notice");
+    assert.equal(await tv.page.locator('[data-view="home"]').count(), 1);
+    // A second look at Home, and a fresh Settings visit, do not bring it back.
+    await tv.page.locator('[data-focus="profiles"]').click();
+    await tv.page.getByRole("menuitem", { name: "Settings", exact: true }).click();
+    await tv.page.locator('[data-focus="server"]').click();
+    assert.equal(await dialog.count(), 0);
+    assert.equal(await tv.page.evaluate(() => window.appHarness.announcements), 1);
+    assert.ok((await tv.page.locator(".settings-info-row").allInnerTexts()).some(text => /^Update\s+Version 0\.1\.1 is available$/.test(text.trim())), "About shows the available version");
+});
+
+appTest("OK on the update notice closes it and Home keeps working", async tv => {
+    new FakeSettings(tv.fake);
+    await signIn(tv, true);
+    await tv.page.evaluate(() => { (window as { __saugerUpdate?: string }).__saugerUpdate = "0.1.1"; window.appHarness.mount(); });
+    await tv.page.getByRole("alertdialog", { name: "Update available" }).waitFor({ state: "visible" });
+    await tv.remote(13);
+    await tv.page.getByRole("alertdialog", { name: "Update available" }).waitFor({ state: "detached" });
+    await tv.page.locator('[data-view="home"] [data-focus="movie:m0001"]').first().waitFor();
+    assert.notEqual(await tv.focused(), "update-ok");
+    assert.equal(await tv.page.locator(".app-exit").count(), 0);
+});
+
 test("the production entry uses platform ports and stops at the native sign-in screen", async () => {
     const tv = await openTv(browser, { app: "application", production: true });
     try {

@@ -4,6 +4,7 @@ import { probeHdrPanel } from "./player/capabilities.ts";
 import { screenLog } from "./screenLog.ts";
 import type { PublicStorage } from "./session/deviceIdentity.ts";
 import { findTizenKeyManager } from "./session/secretStore.ts";
+import { UpdateChecker } from "./update/releaseCheck.ts";
 
 function field(value: unknown, key: string): unknown {
     return typeof value === "object" && value !== null && key in value ? Reflect.get(value, key) : undefined;
@@ -121,6 +122,7 @@ export function platformOptions(appVersion: string): AppOptions {
             hdrSupported,
         },
         player: avplay === undefined ? undefined : { avplay, randomBytes, model, appVersion, ...(doublesUhdDisplayOrigin() ? { doublesUhdDisplayOrigin: true } : {}) },
+        update: new UpdateChecker({ currentVersion: appVersion, fetch: (url, init) => window.fetch(url, init), storage }),
         exit,
     };
 }
