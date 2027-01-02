@@ -2001,17 +2001,26 @@ class ReleaseWorkflowChangelogRangeTest(unittest.TestCase):
                 "#!/usr/bin/env bash\n"
                 "set -euo pipefail\n"
                 'printf "%s\\n" "$*" >> "${TIZEN_LOG}"\n'
-                'if [[ "${1:-}" == "certificate" ]]; then\n'
-                '  out_dir="${!#}"\n'
-                '  printf "author" > "${out_dir}/sauger-public.p12"\n'
-                "fi\n",
+                "",
+                encoding="utf-8",
+            )
+            # The author certificate comes from keytool; `tizen certificate` needs Samsung's expired CA.
+            keytool_stub = jdk_dir / "keytool"
+            keytool_stub.write_text(
+                "#!/usr/bin/env bash\n"
+                "set -euo pipefail\n"
+                'printf "keytool %s\\n" "$*" >> "${TIZEN_LOG}"\n'
+                "while [[ $# -gt 0 ]]; do\n"
+                '  if [[ "$1" == "-keystore" ]]; then printf "author" > "$2"; fi\n'
+                "  shift\n"
+                "done\n",
                 encoding="utf-8",
             )
             javac_stub = jdk_dir / "javac"
             javac_stub.write_text("#!/usr/bin/env bash\nexit 0\n", encoding="utf-8")
             java_stub = jdk_dir / "java"
             java_stub.write_text("#!/usr/bin/env bash\ncat\n", encoding="utf-8")
-            for stub in (tizen_stub, javac_stub, java_stub):
+            for stub in (tizen_stub, javac_stub, java_stub, keytool_stub):
                 stub.chmod(stub.stat().st_mode | stat.S_IXUSR)
 
             runner_temp = root / "runner-temp"
@@ -2046,9 +2055,17 @@ class ReleaseWorkflowChangelogRangeTest(unittest.TestCase):
             profiles_xml = profiles_path.read_text(encoding="utf-8")
             self.assertIn(f'distributor="1" key="{dist_p12}"', profiles_xml)
             self.assertNotIn("should-be-ignored", profiles_xml)
+            log_lines = tizen_log.read_text(encoding="utf-8").splitlines()
+            self.assertIn(f"cli-config profiles.path={profiles_path}", log_lines)
+            self.assertFalse(
+                [line for line in log_lines if line.startswith("certificate")],
+                "the expired Samsung CA must not be needed",
+            )
+            self.assertTrue(
+                [line for line in log_lines if line.startswith("keytool -genkeypair")]
+            )
             self.assertIn(
-                f"cli-config profiles.path={profiles_path}",
-                tizen_log.read_text(encoding="utf-8").splitlines(),
+                str(runner_temp / "tizen-signing/sauger-public.p12"), profiles_xml
             )
 
 

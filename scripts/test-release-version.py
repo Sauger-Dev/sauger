@@ -374,7 +374,9 @@ class UnprefixedTagTest(unittest.TestCase):
     """The first release, 0.1.0, was published by hand with a tag that has no v."""
 
     def test_parse_accepts_both_spellings(self):
-        self.assertEqual(release.parse_tag("0.1.0").version, release.parse_tag("v0.1.0").version)
+        self.assertEqual(
+            release.parse_tag("0.1.0").version, release.parse_tag("v0.1.0").version
+        )
         self.assertIsNone(release.parse_tag("vv0.1.0"))
         self.assertIsNone(release.parse_tag("release-1"))
 
