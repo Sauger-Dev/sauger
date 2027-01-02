@@ -21,6 +21,7 @@ Hardware, AVPlay, Chromium 108, and Samsung remote facts that cannot be inferred
 
 ## Remote, focus, and Chromium 108 quirks
 
+- **Up Next preview position on Tizen 5.0 4K panels:** the AVPlay display rectangle is documented as always 1920 x 1080, but a 2019 4K Q60R (Tizen 5.0, Chromium 63) drew the video at twice the requested x and y (width and height were right), so it sat 180 px right and 112 px down of the UI's cut-out. `avplayRect` (`src/player/upNextPreview.ts`) sends half the origin when `platform.ts` sees Chromium 63 or older and the panel probe says 4K; the page's own hole is never changed. Only that firmware has hardware evidence (another Tizen client reports the same doubling on 4K panels); the S95C needs no correction.
 - **Remote and IME:** Samsung remotes have no `Tab` key; Chromium fires `click` on `Enter` `keydown` (so `selectRelease.ts` defers activation to `keyup`) and may omit `KeyboardEvent.repeat` on held Enter (`SELECT_HOLD_MS = 650` is untuned on TV). Samsung's IME shrinks `visualViewport.height` (`568` on S95C, with `1079` transient frames while closing) without shrinking the layout viewport, so CSS media queries miss it (`824` px threshold).
 - **Focus-move fetch policy (zero fetches on focus move except these 6 parity exceptions):**
   1. `filter`: focusing a filter option or chip that scopes a server-filtered list.

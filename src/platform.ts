@@ -44,6 +44,13 @@ function browserToken(): string | undefined {
     return match?.[1] === undefined ? undefined : `Chrome/${match[1]}`;
 }
 
+/** Chromium 63 is Tizen 5.0, whose 4K panels read the AVPlay display rectangle's x and y at twice their value (see `avplayRect`). */
+function doublesUhdDisplayOrigin(): boolean {
+    const ua = typeof navigator === "object" && typeof navigator.userAgent === "string" ? navigator.userAgent : "";
+    const major = /Chrome\/(\d+)/i.exec(ua)?.[1];
+    return major !== undefined && Number(major) <= 63;
+}
+
 function exit(): void {
     const manager = field(field(globalThis, "tizen"), "application");
     const getCurrent = field(manager, "getCurrentApplication");
@@ -113,7 +120,7 @@ export function platformOptions(appVersion: string): AppOptions {
             ...(browser === undefined ? {} : { browser }),
             hdrSupported,
         },
-        player: avplay === undefined ? undefined : { avplay, randomBytes, model, appVersion },
+        player: avplay === undefined ? undefined : { avplay, randomBytes, model, appVersion, ...(doublesUhdDisplayOrigin() ? { doublesUhdDisplayOrigin: true } : {}) },
         exit,
     };
 }

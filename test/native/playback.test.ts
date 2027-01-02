@@ -2650,8 +2650,8 @@ const watchReads = (r: Rig): number => r.h.fake.requests.filter(q => q.path.star
 
 const EPISODE: PlayRequest = { contentId: "episode:s1e12", fileId: "42", title: "Harbor Lights chapter 1.2", startSeconds: 0, episode: true };
 
-async function episodeRig(spoilers?: () => EpisodeSpoilerSettings, resolutionCap?: PlaybackDeps["resolutionCap"], stillWatchingThreshold?: () => number): Promise<Rig & { catalog: FakeCatalog }> {
-    const r = await rig("p-owner", undefined, spoilers, resolutionCap, stillWatchingThreshold);
+async function episodeRig(spoilers?: () => EpisodeSpoilerSettings, resolutionCap?: PlaybackDeps["resolutionCap"], stillWatchingThreshold?: () => number, extra?: (h: Harness) => Partial<PlaybackDeps>): Promise<Rig & { catalog: FakeCatalog }> {
+    const r = await rig("p-owner", undefined, spoilers, resolutionCap, stillWatchingThreshold, extra);
     const catalog = new FakeCatalog();
     catalog.fileIds.set(EPISODE.contentId, "42");
     catalog.fileIds.set("episode:s1e13", "43");
@@ -2697,8 +2697,8 @@ function completion(r: Rig): Extract<PlaybackView, { phase: "completion" }> {
     return view;
 }
 
-async function autoplayRig(enabled: boolean, promptSeconds?: number, spoilers?: () => EpisodeSpoilerSettings, autoNextScopes: readonly string[] = ["profile", "profile_device"], stillWatchingThreshold?: () => number): Promise<Rig & { catalog: FakeCatalog; settings: FakeSettings }> {
-    const r = await episodeRig(spoilers, undefined, stillWatchingThreshold);
+async function autoplayRig(enabled: boolean, promptSeconds?: number, spoilers?: () => EpisodeSpoilerSettings, autoNextScopes: readonly string[] = ["profile", "profile_device"], stillWatchingThreshold?: () => number, extra?: (h: Harness) => Partial<PlaybackDeps>): Promise<Rig & { catalog: FakeCatalog; settings: FakeSettings }> {
+    const r = await episodeRig(spoilers, undefined, stillWatchingThreshold, extra);
     const settings = new FakeSettings(r.h.fake);
     settings.overrides.set("playback.auto_play_next", enabled);
     const contract = fixture("settings_contract_ok");
@@ -3877,6 +3877,36 @@ test("the Up Next preview sits on the leading side: 180 px from the left in Engl
             r.controller.destroy();
         } finally { setAppLanguage("en"); }
     }
+});
+
+// Tizen 5.0's 4K panels read the display rectangle's x and y at twice their value (seen on a 2019 Q60R), so the preview is asked for at half its origin there.
+async function previewRectOn(uhd: boolean, doublesOrigin: boolean, language = "en"): Promise<readonly number[] | undefined> {
+    registerSourceCatalogs();
+    setAppLanguage(language);
+    try {
+        const scope = { webapis: { productinfo: { isUdPanelSupported: () => uhd } } };
+        const r = await autoplayRig(false, undefined, undefined, undefined, undefined, () => ({ device: { model: "QN55Q60AAFXZA", appVersion: "0.1.0", probeScope: scope, ...(doublesOrigin ? { doublesUhdDisplayOrigin: true } : {}) } }));
+        await playMovie(r, EPISODE);
+        const view = last(r.views);
+        assert.ok(view.phase === "playing");
+        assert.deepEqual(r.avplay.displayRects.at(-1), [0, 0, 1920, 1080], "full screen before the prompt");
+        r.avplay.tick((view.durationSeconds! - 20) * 1000);
+        await r.h.clock.advance(0);
+        assert.ok("upNext" in last(r.views));
+        const preview = r.avplay.displayRects.at(-1);
+        r.controller.destroy();
+        return preview;
+    } finally { setAppLanguage("en"); }
+}
+
+test("on a 4K panel that doubles the display origin, the Up Next preview is requested at half its position and full size", async () => {
+    assert.deepEqual(await previewRectOn(true, true), [90, 56, 760, 428]);
+    assert.deepEqual(await previewRectOn(true, true, "ar"), [490, 56, 760, 428], "the trailing-side preview halves too");
+});
+
+test("the display origin is left alone on a Full HD panel or on firmware that does not double it", async () => {
+    assert.deepEqual(await previewRectOn(false, true), [180, 112, 760, 428], "Full HD panel");
+    assert.deepEqual(await previewRectOn(true, false), [180, 112, 760, 428], "newer firmware");
 });
 
 test("a language that lands while Up Next is showing moves the video preview with the panel", async () => {

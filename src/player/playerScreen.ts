@@ -2599,6 +2599,8 @@ export interface PlayerPlatform {
     /** `webapis.productinfo.getRealModel()`. */
     readonly model: string;
     readonly appVersion: string;
+    /** Tizen 5.0 firmware whose 4K panels double the AVPlay display rectangle's origin. */
+    readonly doublesUhdDisplayOrigin?: boolean;
     readonly clock?: Clock;
     readonly controlSocket?: RoomSocketFactory;
 }
@@ -2669,7 +2671,7 @@ export function startPlayback(
         avplay: platform.avplay,
         clock,
         randomBytes: platform.randomBytes,
-        device: { model: platform.model, appVersion: platform.appVersion },
+        device: { model: platform.model, appVersion: platform.appVersion, ...(platform.doublesUhdDisplayOrigin === true ? { doublesUhdDisplayOrigin: true } : {}) },
         exits: {
             onBack: () => {
                 if (finished) return;
